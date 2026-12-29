@@ -40,6 +40,23 @@ std::shared_ptr<Question> Question::get(const std::string &name) {
   return nullptr;
 }
 
+std::unique_ptr<Iterator> Question::iterator() {
+  auto config = Db::instance().config();
+  if (!config) {
+    return std::make_unique<Iterator>([]() { return std::nullopt; });
+  }
+  auto driverIterator = std::shared_ptr<Iterator>(config->iterator());
+  return std::make_unique<Iterator>([driverIterator]() -> std::optional<std::string> {
+    while (auto item = driverIterator->next()) {
+      auto question = Question::get(*item);
+      if (question) {
+        return question->name();
+      }
+    }
+    return std::nullopt;
+  });
+}
+
 void Question::clearCache() { m_cache.clear(); }
 
 bool Question::addOwner(const std::string &owner, const std::string &type) {

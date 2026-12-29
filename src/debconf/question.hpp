@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "debconf/iterator.hpp"
+
 namespace debconf {
 
 class Template;
@@ -18,6 +20,7 @@ class Question : public std::enable_shared_from_this<Question> {
 public:
   static std::shared_ptr<Question> create(const std::string &name, const std::string &owner, const std::string &type);
   static std::shared_ptr<Question> get(const std::string &name);
+  static std::unique_ptr<Iterator> iterator();
   static void clearCache();
 
   const std::string &name() const { return m_name; }
